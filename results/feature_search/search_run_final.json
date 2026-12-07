@@ -1,0 +1,520 @@
+{
+ "evaluated": 6884,
+ "minutes": 312.8,
+ "eight_inputs_test": {
+  "MAPE": 0.16390759113553602,
+  "MdAPE": 0.11658557334934645,
+  "w5": 0.2901960784313726,
+  "w10": 0.4666666666666667,
+  "w20": 0.7372549019607844
+ },
+ "eight_inputs_cv": {
+  "MAPE": 0.18842767333290042,
+  "MdAPE": 0.1285870235384387,
+  "w5": 0.22460776218001652,
+  "w10": 0.4079273327828241,
+  "w20": 0.6614368290668868
+ },
+ "ensemble_top5_test": {
+  "MAPE": 0.15132123329054414,
+  "MdAPE": 0.09872813281385057,
+  "w5": 0.27058823529411763,
+  "w10": 0.5058823529411764,
+  "w20": 0.796078431372549
+ },
+ "finalists": [
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "h_garment_med_trims",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost",
+    "is_kids"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.166699558231656,
+    "MdAPE": 0.11905587465114596,
+    "w5": 0.23699421965317918,
+    "w10": 0.43022295623451695,
+    "w20": 0.7481420313790256
+   },
+   "test": {
+    "MAPE": 0.1517513789221534,
+    "MdAPE": 0.09812967845214678,
+    "w5": 0.24313725490196078,
+    "w10": 0.5019607843137255,
+    "w20": 0.792156862745098
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "h_garment_med_trims",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.166699558231656,
+    "MdAPE": 0.11905587465114596,
+    "w5": 0.23699421965317918,
+    "w10": 0.43022295623451695,
+    "w20": 0.7481420313790256
+   },
+   "test": {
+    "MAPE": 0.1517513789221534,
+    "MdAPE": 0.09812967845214678,
+    "w5": 0.24313725490196078,
+    "w10": 0.5019607843137255,
+    "w20": 0.792156862745098
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost",
+    "is_kids"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.166699558231656,
+    "MdAPE": 0.11905587465114596,
+    "w5": 0.23699421965317918,
+    "w10": 0.43022295623451695,
+    "w20": 0.7481420313790256
+   },
+   "test": {
+    "MAPE": 0.15163862520874516,
+    "MdAPE": 0.10277601297455566,
+    "w5": 0.2823529411764706,
+    "w10": 0.48627450980392156,
+    "w20": 0.788235294117647
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.166699558231656,
+    "MdAPE": 0.11905587465114596,
+    "w5": 0.23699421965317918,
+    "w10": 0.43022295623451695,
+    "w20": 0.7481420313790256
+   },
+   "test": {
+    "MAPE": 0.15163862520874516,
+    "MdAPE": 0.10277601297455566,
+    "w5": 0.2823529411764706,
+    "w10": 0.48627450980392156,
+    "w20": 0.788235294117647
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost",
+    "log_known",
+    "h_cust_med_print",
+    "is_kids",
+    "h_garment_med_trims"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.16551406684780337,
+    "MdAPE": 0.11742135100658696,
+    "w5": 0.22213047068538397,
+    "w10": 0.43682906688687034,
+    "w20": 0.7473162675474814
+   },
+   "test": {
+    "MAPE": 0.15410649493288134,
+    "MdAPE": 0.09645756812742445,
+    "w5": 0.2823529411764706,
+    "w10": 0.5058823529411764,
+    "w20": 0.7607843137254902
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost",
+    "log_known",
+    "h_cust_med_print",
+    "h_garment_med_trims"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.16551406684780337,
+    "MdAPE": 0.11742135100658696,
+    "w5": 0.22213047068538397,
+    "w10": 0.43682906688687034,
+    "w20": 0.7473162675474814
+   },
+   "test": {
+    "MAPE": 0.15410649493288134,
+    "MdAPE": 0.09645756812742445,
+    "w5": 0.2823529411764706,
+    "w10": 0.5058823529411764,
+    "w20": 0.7607843137254902
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost",
+    "log_known",
+    "h_cust_med_print"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.16553357641542782,
+    "MdAPE": 0.11775835726530642,
+    "w5": 0.22047894302229562,
+    "w10": 0.4393063583815029,
+    "w20": 0.7456647398843931
+   },
+   "test": {
+    "MAPE": 0.15541804591807273,
+    "MdAPE": 0.09837699964311945,
+    "w5": 0.2980392156862745,
+    "w10": 0.5137254901960784,
+    "w20": 0.7647058823529411
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "fabric_unit",
+    "contrast_panels",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_code",
+    "fabric_supplier_id",
+    "h_vendor_garment_med_print",
+    "qty_band",
+    "h_kind_fabric_vs_est",
+    "h_cust_med_cost",
+    "log_known",
+    "h_cust_med_print",
+    "is_kids"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.16553357641542782,
+    "MdAPE": 0.11775835726530642,
+    "w5": 0.22047894302229562,
+    "w10": 0.4393063583815029,
+    "w20": 0.7456647398843931
+   },
+   "test": {
+    "MAPE": 0.15541804591807273,
+    "MdAPE": 0.09837699964311945,
+    "w5": 0.2980392156862745,
+    "w10": 0.5137254901960784,
+    "w20": 0.7647058823529411
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "h_garment_med_trims",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_supplier_id",
+    "h_cust_med_print",
+    "h_vendor_garment_med_print",
+    "h_job_qty_change",
+    "fabric_kind"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.16297936327812593,
+    "MdAPE": 0.1091232161541906,
+    "w5": 0.2535094962840628,
+    "w10": 0.45664739884393063,
+    "w20": 0.7440132122213047
+   },
+   "test": {
+    "MAPE": 0.15410135021800866,
+    "MdAPE": 0.09923514646323368,
+    "w5": 0.25098039215686274,
+    "w10": 0.5058823529411764,
+    "w20": 0.792156862745098
+   }
+  },
+  {
+   "feats": [
+    "customer_id",
+    "log_qty",
+    "log_fabric_price",
+    "fabric_colour",
+    "fabric_weight_g",
+    "log_labour",
+    "collar",
+    "garment_type",
+    "fabric_family",
+    "h_cust_kind_garment_last",
+    "h_job_last_cost",
+    "h_garment_med_trims",
+    "log_fabric_cost_est",
+    "sublimation",
+    "fabric_supplier_id",
+    "h_cust_med_print",
+    "h_vendor_garment_med_print",
+    "h_job_qty_change",
+    "fabric_kind",
+    "is_kids"
+   ],
+   "target": "log",
+   "params": {
+    "loss": "squared_error",
+    "lr": 0.05,
+    "iters": 200,
+    "leaves": 15,
+    "min_leaf": 10,
+    "l2": 1.0
+   },
+   "cv": {
+    "MAPE": 0.16297936327812593,
+    "MdAPE": 0.1091232161541906,
+    "w5": 0.2535094962840628,
+    "w10": 0.45664739884393063,
+    "w20": 0.7440132122213047
+   },
+   "test": {
+    "MAPE": 0.15410135021800866,
+    "MdAPE": 0.09923514646323368,
+    "w5": 0.25098039215686274,
+    "w10": 0.5058823529411764,
+    "w20": 0.792156862745098
+   }
+  }
+ ]
+}

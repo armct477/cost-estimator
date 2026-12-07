@@ -1,0 +1,705 @@
+{
+  "n_train": 1513,
+  "n_test": 255,
+  "test_period": "Jan-May 2026",
+  "train_period": "Jan 2024 - Dec 2025",
+  "feature_sets": [
+    "keyword_rules"
+  ],
+  "results": {
+    "Baseline: lookup table": {
+      "MAPE": 0.3400562316523986,
+      "MdAPE": 0.23344191191304858,
+      "within_5pct": 0.14901960784313725,
+      "within_10pct": 0.26666666666666666,
+      "within_20pct": 0.42745098039215684,
+      "under_by_10pct_plus": 0.3686274509803922,
+      "value_weighted_APE": 0.3250180400794824
+    },
+    "Baseline: last similar order": {
+      "MAPE": 0.31034105540293383,
+      "MdAPE": 0.19888111888111928,
+      "within_5pct": 0.2,
+      "within_10pct": 0.3764705882352941,
+      "within_20pct": 0.5019607843137255,
+      "under_by_10pct_plus": 0.32941176470588235,
+      "value_weighted_APE": 0.33973821708166096
+    },
+    "Baseline: fabric estimate \u00f7 fabric share": {
+      "MAPE": 0.3002748090042009,
+      "MdAPE": 0.180602238740226,
+      "within_5pct": 0.14901960784313725,
+      "within_10pct": 0.29411764705882354,
+      "within_20pct": 0.5333333333333333,
+      "under_by_10pct_plus": 0.34901960784313724,
+      "value_weighted_APE": 0.33966841956177946
+    },
+    "Baseline: costing formula": {
+      "MAPE": 0.2144824108249694,
+      "MdAPE": 0.1451268726910272,
+      "within_5pct": 0.2196078431372549,
+      "within_10pct": 0.403921568627451,
+      "within_20pct": 0.6352941176470588,
+      "under_by_10pct_plus": 0.2627450980392157,
+      "value_weighted_APE": 0.29609414285207436
+    },
+    "Ridge, no text features": {
+      "MAPE": 0.34091464599190757,
+      "MdAPE": 0.23087075658377507,
+      "within_5pct": 0.10196078431372549,
+      "within_10pct": 0.25098039215686274,
+      "within_20pct": 0.43529411764705883,
+      "under_by_10pct_plus": 0.4196078431372549,
+      "value_weighted_APE": 0.32932479570020395
+    },
+    "Trees, no text features": {
+      "MAPE": 0.28787403716474763,
+      "MdAPE": 0.20142589922686077,
+      "within_5pct": 0.1607843137254902,
+      "within_10pct": 0.3568627450980392,
+      "within_20pct": 0.4980392156862745,
+      "under_by_10pct_plus": 0.3137254901960784,
+      "value_weighted_APE": 0.32084171538880457
+    },
+    "Ridge + keyword rules features": {
+      "MAPE": 0.2463797745518219,
+      "MdAPE": 0.15028393308867985,
+      "within_5pct": 0.17647058823529413,
+      "within_10pct": 0.3411764705882353,
+      "within_20pct": 0.6196078431372549,
+      "under_by_10pct_plus": 0.3333333333333333,
+      "value_weighted_APE": 0.27844319736556233
+    },
+    "Trees + keyword rules features": {
+      "MAPE": 0.21267664835885386,
+      "MdAPE": 0.1239525992607487,
+      "within_5pct": 0.21568627450980393,
+      "within_10pct": 0.4117647058823529,
+      "within_20pct": 0.6784313725490196,
+      "under_by_10pct_plus": 0.3176470588235294,
+      "value_weighted_APE": 0.26895198247425167
+    },
+    "Ridge, no text, fabric prices": {
+      "MAPE": 0.2643137669022809,
+      "MdAPE": 0.1636194649121672,
+      "within_5pct": 0.14901960784313725,
+      "within_10pct": 0.3176470588235294,
+      "within_20pct": 0.5725490196078431,
+      "under_by_10pct_plus": 0.37254901960784315,
+      "value_weighted_APE": 0.2632144565771778
+    },
+    "Trees, no text, fabric prices": {
+      "MAPE": 0.22753251050540205,
+      "MdAPE": 0.1319918546393924,
+      "within_5pct": 0.19607843137254902,
+      "within_10pct": 0.39215686274509803,
+      "within_20pct": 0.6235294117647059,
+      "under_by_10pct_plus": 0.3333333333333333,
+      "value_weighted_APE": 0.270636944047897
+    },
+    "Ridge + keyword rules features + fabric prices": {
+      "MAPE": 0.22764025736518306,
+      "MdAPE": 0.13315030272893505,
+      "within_5pct": 0.18823529411764706,
+      "within_10pct": 0.4,
+      "within_20pct": 0.6901960784313725,
+      "under_by_10pct_plus": 0.3176470588235294,
+      "value_weighted_APE": 0.2639187858448677
+    },
+    "Trees + keyword rules features + fabric prices": {
+      "MAPE": 0.20261665246109206,
+      "MdAPE": 0.11942576046323931,
+      "within_5pct": 0.23137254901960785,
+      "within_10pct": 0.4470588235294118,
+      "within_20pct": 0.6745098039215687,
+      "under_by_10pct_plus": 0.27450980392156865,
+      "value_weighted_APE": 0.25073487859956145
+    },
+    "Ridge, 8 quote inputs": {
+      "MAPE": 0.19066544889669612,
+      "MdAPE": 0.12719671421505535,
+      "within_5pct": 0.21568627450980393,
+      "within_10pct": 0.4,
+      "within_20pct": 0.6980392156862745,
+      "under_by_10pct_plus": 0.2784313725490196,
+      "value_weighted_APE": 0.19434083369105662
+    },
+    "Trees, 8 quote inputs": {
+      "MAPE": 0.1570788662218916,
+      "MdAPE": 0.09789141666795637,
+      "within_5pct": 0.25882352941176473,
+      "within_10pct": 0.5098039215686274,
+      "within_20pct": 0.7568627450980392,
+      "under_by_10pct_plus": 0.19607843137254902,
+      "value_weighted_APE": 0.17359007517055133
+    },
+    "Ridge, 7 quote inputs (no labour cost)": {
+      "MAPE": 0.28496400302935654,
+      "MdAPE": 0.20082978574984411,
+      "within_5pct": 0.10196078431372549,
+      "within_10pct": 0.24705882352941178,
+      "within_20pct": 0.4980392156862745,
+      "under_by_10pct_plus": 0.3843137254901961,
+      "value_weighted_APE": 0.3026612232144634
+    },
+    "Trees, 7 quote inputs (no labour cost)": {
+      "MAPE": 0.24222015523357113,
+      "MdAPE": 0.1510825079157091,
+      "within_5pct": 0.2,
+      "within_10pct": 0.3568627450980392,
+      "within_20pct": 0.6196078431372549,
+      "under_by_10pct_plus": 0.32941176470588235,
+      "value_weighted_APE": 0.29236557322389245
+    },
+    "Ridge, 23 inputs (quote + description + history)": {
+      "MAPE": 0.1740301448729968,
+      "MdAPE": 0.10002580356241329,
+      "within_5pct": 0.2627450980392157,
+      "within_10pct": 0.4980392156862745,
+      "within_20pct": 0.7058823529411765,
+      "under_by_10pct_plus": 0.21176470588235294,
+      "value_weighted_APE": 0.1987608231428351
+    },
+    "Trees, 23 inputs (quote + description + history)": {
+      "MAPE": 0.14891877403112902,
+      "MdAPE": 0.09716982381273682,
+      "within_5pct": 0.2980392156862745,
+      "within_10pct": 0.5137254901960784,
+      "within_20pct": 0.792156862745098,
+      "under_by_10pct_plus": 0.19607843137254902,
+      "value_weighted_APE": 0.17924024910004716
+    }
+  },
+  "best_model": "Trees, 23 inputs (quote + description + history)",
+  "best_baseline": "Baseline: costing formula",
+  "selection": "best tree model chosen by time-ordered CV MAPE inside training data",
+  "cv": {
+    "no_text": {
+      "ridge_alpha": 3,
+      "ridge_cv_MAPE": 0.3579799404958468,
+      "tree_params": {
+        "learning_rate": 0.04,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 10,
+        "l2_regularization": 1.0
+      },
+      "tree_cv_MAPE": 0.3210450532703306
+    },
+    "keyword_rules": {
+      "ridge_alpha": 3,
+      "ridge_cv_MAPE": 0.24717337137600304,
+      "tree_params": {
+        "learning_rate": 0.04,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10,
+        "l2_regularization": 0.0
+      },
+      "tree_cv_MAPE": 0.2304116859117627
+    },
+    "no_text+fabric": {
+      "ridge_alpha": 10,
+      "ridge_cv_MAPE": 0.2686629712720472,
+      "tree_params": {
+        "learning_rate": 0.04,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10,
+        "l2_regularization": 0.0
+      },
+      "tree_cv_MAPE": 0.24485433505366044
+    },
+    "keyword_rules+fabric": {
+      "ridge_alpha": 10,
+      "ridge_cv_MAPE": 0.2284487937603858,
+      "tree_params": {
+        "learning_rate": 0.04,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10,
+        "l2_regularization": 1.0
+      },
+      "tree_cv_MAPE": 0.2160856165061625
+    },
+    "quote8": {
+      "ridge_alpha": 3,
+      "ridge_cv_MAPE": 0.2126039552217972,
+      "tree_params": {
+        "learning_rate": 0.04,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 10,
+        "l2_regularization": 1.0
+      },
+      "tree_cv_MAPE": 0.18714495144223126
+    },
+    "quote7": {
+      "ridge_alpha": 3,
+      "ridge_cv_MAPE": 0.32658269153976893,
+      "tree_params": {
+        "learning_rate": 0.08,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 25,
+        "l2_regularization": 1.0
+      },
+      "tree_cv_MAPE": 0.28304795696691687
+    },
+    "search": {
+      "ridge_alpha": 10,
+      "ridge_cv_MAPE": 0.18101268653751643,
+      "tree_params": {
+        "learning_rate": 0.05,
+        "max_iter": 200,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 10,
+        "l2_regularization": 1.0
+      },
+      "tree_cv_MAPE": 0.16892561801523992
+    }
+  },
+  "comparisons": {
+    "Trees, 23 inputs (quote + description + history) vs Baseline: costing formula": {
+      "diff": -0.06556363679384039,
+      "ci95": [
+        -0.08797269353189263,
+        -0.04406619684107352
+      ],
+      "p_a_not_better": 0.0
+    },
+    "Trees, 23 inputs (quote + description + history) vs Trees, no text features": {
+      "diff": -0.1389552631336186,
+      "ci95": [
+        -0.179244078009406,
+        -0.10468968473164818
+      ],
+      "p_a_not_better": 0.0
+    },
+    "Trees, 23 inputs (quote + description + history) vs Trees + keyword rules features": {
+      "diff": -0.06375787432772484,
+      "ci95": [
+        -0.09622985700025233,
+        -0.03722715172663179
+      ],
+      "p_a_not_better": 0.0
+    },
+    "Trees, 23 inputs (quote + description + history) vs Ridge + same features": {
+      "diff": -0.02511137084186779,
+      "ci95": [
+        -0.0390183161568963,
+        -0.01143362079754508
+      ],
+      "p_a_not_better": 0.0
+    },
+    "fabric prices added (Trees + keyword rules)": {
+      "diff": -0.010059995897761798,
+      "ci95": [
+        -0.021864181846289694,
+        0.000977434950494597
+      ],
+      "p_a_not_better": 0.0366
+    },
+    "fabric prices added (Trees, no text)": {
+      "diff": -0.060341526659345585,
+      "ci95": [
+        -0.09224645698244564,
+        -0.031746189666136945
+      ],
+      "p_a_not_better": 0.0
+    },
+    "labour cost added (8 vs 7 quote inputs)": {
+      "diff": -0.08514128901167953,
+      "ci95": [
+        -0.12252187780088945,
+        -0.05164201714943227
+      ],
+      "p_a_not_better": 0.0
+    },
+    "8 quote inputs vs garment description + fabric prices": {
+      "diff": -0.04553778623920046,
+      "ci95": [
+        -0.08416563928423645,
+        -0.01534363924686
+      ],
+      "p_a_not_better": 0.0004
+    },
+    "search model vs 8 quote inputs": {
+      "diff": -0.00816009219076258,
+      "ci95": [
+        -0.02161169742328263,
+        0.005798484814757703
+      ],
+      "p_a_not_better": 0.1192
+    },
+    "search model vs costing formula": {
+      "diff": -0.06556363679384039,
+      "ci95": [
+        -0.08797269353189263,
+        -0.04406619684107352
+      ],
+      "p_a_not_better": 0.0
+    }
+  },
+  "within_vs_baselines": {
+    "Baseline: lookup table": {
+      "within_5pct": {
+        "diff": 0.14901960784313725,
+        "ci95": [
+          0.08627450980392157,
+          0.21176470588235294
+        ]
+      },
+      "within_10pct": {
+        "diff": 0.24705882352941172,
+        "ci95": [
+          0.16862745098039217,
+          0.32156862745098036
+        ]
+      },
+      "within_20pct": {
+        "diff": 0.36470588235294116,
+        "ci95": [
+          0.29411764705882354,
+          0.43137254901960786
+        ]
+      }
+    },
+    "Baseline: last similar order": {
+      "within_5pct": {
+        "diff": 0.0980392156862745,
+        "ci95": [
+          0.023529411764705882,
+          0.17254901960784313
+        ]
+      },
+      "within_10pct": {
+        "diff": 0.13725490196078427,
+        "ci95": [
+          0.0549019607843137,
+          0.21960784313725484
+        ]
+      },
+      "within_20pct": {
+        "diff": 0.2901960784313725,
+        "ci95": [
+          0.2196078431372549,
+          0.36078431372549014
+        ]
+      }
+    },
+    "Baseline: fabric estimate \u00f7 fabric share": {
+      "within_5pct": {
+        "diff": 0.14901960784313725,
+        "ci95": [
+          0.0784313725490196,
+          0.2196078431372549
+        ]
+      },
+      "within_10pct": {
+        "diff": 0.21960784313725484,
+        "ci95": [
+          0.14509803921568626,
+          0.2980392156862745
+        ]
+      },
+      "within_20pct": {
+        "diff": 0.2588235294117647,
+        "ci95": [
+          0.18823529411764706,
+          0.32549019607843144
+        ]
+      }
+    },
+    "Baseline: costing formula": {
+      "within_5pct": {
+        "diff": 0.0784313725490196,
+        "ci95": [
+          0.0039215686274509665,
+          0.15294117647058822
+        ]
+      },
+      "within_10pct": {
+        "diff": 0.1098039215686274,
+        "ci95": [
+          0.03529411764705881,
+          0.18039215686274512
+        ]
+      },
+      "within_20pct": {
+        "diff": 0.1568627450980392,
+        "ci95": [
+          0.0980392156862745,
+          0.21568627450980393
+        ]
+      }
+    }
+  },
+  "baselines": [
+    "Baseline: lookup table",
+    "Baseline: last similar order",
+    "Baseline: fabric estimate \u00f7 fabric share",
+    "Baseline: costing formula"
+  ],
+  "interval_80": {
+    "raw_quantile_coverage": 0.6784313725490196,
+    "conformal_coverage": 0.788235294117647,
+    "q_hat_log": 0.05080479720912668,
+    "median_relative_width": 0.5229600904460057
+  },
+  "segments": {
+    "garment_type": [
+      {
+        "garment_type": "tshirt",
+        "n": 117,
+        "MdAPE_ml": 0.0882,
+        "MdAPE_baseline": 0.1493,
+        "MAPE_ml": 0.1603
+      },
+      {
+        "garment_type": "polo",
+        "n": 59,
+        "MdAPE_ml": 0.0882,
+        "MdAPE_baseline": 0.1056,
+        "MAPE_ml": 0.1325
+      },
+      {
+        "garment_type": "apron",
+        "n": 18,
+        "MdAPE_ml": 0.069,
+        "MdAPE_baseline": 0.1945,
+        "MAPE_ml": 0.1605
+      },
+      {
+        "garment_type": "pants",
+        "n": 12,
+        "MdAPE_ml": 0.1319,
+        "MdAPE_baseline": 0.1076,
+        "MAPE_ml": 0.1741
+      },
+      {
+        "garment_type": "shirt",
+        "n": 10,
+        "MdAPE_ml": 0.065,
+        "MdAPE_baseline": 0.059,
+        "MAPE_ml": 0.069
+      },
+      {
+        "garment_type": "work_shirt",
+        "n": 10,
+        "MdAPE_ml": 0.1206,
+        "MdAPE_baseline": 0.0652,
+        "MAPE_ml": 0.1161
+      },
+      {
+        "garment_type": "other",
+        "n": 10,
+        "MdAPE_ml": 0.1687,
+        "MdAPE_baseline": 0.293,
+        "MAPE_ml": 0.1543
+      },
+      {
+        "garment_type": "jacket",
+        "n": 6,
+        "MdAPE_ml": 0.1411,
+        "MdAPE_baseline": 0.2021,
+        "MAPE_ml": 0.1543
+      },
+      {
+        "garment_type": "set_or_dress",
+        "n": 6,
+        "MdAPE_ml": 0.1263,
+        "MdAPE_baseline": 0.1408,
+        "MAPE_ml": 0.14
+      },
+      {
+        "garment_type": "bag",
+        "n": 5,
+        "MdAPE_ml": 0.0972,
+        "MdAPE_baseline": 0.5547,
+        "MAPE_ml": 0.1356
+      },
+      {
+        "garment_type": "cap",
+        "n": 2,
+        "MdAPE_ml": 0.2952,
+        "MdAPE_baseline": 0.2596,
+        "MAPE_ml": 0.2952
+      }
+    ],
+    "qty_band": [
+      {
+        "qty_band": "3k+",
+        "n": 91,
+        "MdAPE_ml": 0.0739,
+        "MdAPE_baseline": 0.1719,
+        "MAPE_ml": 0.1508
+      },
+      {
+        "qty_band": "300-999",
+        "n": 57,
+        "MdAPE_ml": 0.1058,
+        "MdAPE_baseline": 0.0899,
+        "MAPE_ml": 0.1237
+      },
+      {
+        "qty_band": "1k-3k",
+        "n": 51,
+        "MdAPE_ml": 0.0871,
+        "MdAPE_baseline": 0.1593,
+        "MAPE_ml": 0.1106
+      },
+      {
+        "qty_band": "100-299",
+        "n": 34,
+        "MdAPE_ml": 0.1557,
+        "MdAPE_baseline": 0.1703,
+        "MAPE_ml": 0.2477
+      },
+      {
+        "qty_band": "<100",
+        "n": 22,
+        "MdAPE_ml": 0.1352,
+        "MdAPE_baseline": 0.1056,
+        "MAPE_ml": 0.1423
+      }
+    ],
+    "customer": [
+      {
+        "customer": "repeat customer",
+        "n": 237,
+        "MdAPE_ml": 0.0986,
+        "MdAPE_baseline": 0.1458,
+        "MAPE_ml": 0.135
+      },
+      {
+        "customer": "new customer",
+        "n": 18,
+        "MdAPE_ml": 0.076,
+        "MdAPE_baseline": 0.096,
+        "MAPE_ml": 0.3321
+      }
+    ]
+  },
+  "importance": {
+    "log_labour": 0.4071,
+    "log_fabric_cost_est": 0.057,
+    "fabric_weight_g": 0.0293,
+    "fabric_supplier_id": 0.0256,
+    "log_qty": 0.018,
+    "customer_id": 0.0154,
+    "h_cust_kind_garment_last": 0.0143,
+    "fabric_family": 0.0093,
+    "garment_type": 0.0091,
+    "fabric_colour": 0.0054,
+    "cust_prior_med": 0.0049,
+    "sublimation": 0.004,
+    "h_vendor_garment_med_print": 0.0027,
+    "log_fabric_price": 0.0024,
+    "qty_band": 0.002,
+    "h_kind_fabric_vs_est": 0.0009,
+    "collar": 0.0007,
+    "h_job_last_cost": 0.0001,
+    "contrast_panels": 0.0001,
+    "fabric_unit": 0.0,
+    "is_kids": 0.0,
+    "fabric_code": -0.0002,
+    "h_garment_med_trims": -0.0007
+  },
+  "worst_10": [
+    {
+      "order_id": "O1535",
+      "garment_type": "tshirt",
+      "fabric_family": "polyester",
+      "qty": 130000.0,
+      "customer": "new customer",
+      "actual": 6.821,
+      "predicted": 31.944,
+      "ape_ml": 3.683
+    },
+    {
+      "order_id": "O1582",
+      "garment_type": "tshirt",
+      "fabric_family": "polyester",
+      "qty": 170.0,
+      "customer": "repeat customer",
+      "actual": 43.258,
+      "predicted": 96.835,
+      "ape_ml": 1.239
+    },
+    {
+      "order_id": "O1635",
+      "garment_type": "polo",
+      "fabric_family": "drytex",
+      "qty": 197.0,
+      "customer": "repeat customer",
+      "actual": 66.711,
+      "predicted": 148.71,
+      "ape_ml": 1.229
+    },
+    {
+      "order_id": "O1647",
+      "garment_type": "tshirt",
+      "fabric_family": "polyester",
+      "qty": 156365.0,
+      "customer": "repeat customer",
+      "actual": 18.928,
+      "predicted": 31.925,
+      "ape_ml": 0.687
+    },
+    {
+      "order_id": "O1563",
+      "garment_type": "cap",
+      "fabric_family": "twill_woven",
+      "qty": 500.0,
+      "customer": "repeat customer",
+      "actual": 65.151,
+      "predicted": 100.013,
+      "ape_ml": 0.535
+    },
+    {
+      "order_id": "O1608",
+      "garment_type": "pants",
+      "fabric_family": "rayon_silk",
+      "qty": 200.0,
+      "customer": "repeat customer",
+      "actual": 536.098,
+      "predicted": 259.641,
+      "ape_ml": 0.516
+    },
+    {
+      "order_id": "O1556",
+      "garment_type": "tshirt",
+      "fabric_family": "polyester",
+      "qty": 57000.0,
+      "customer": "repeat customer",
+      "actual": 20.607,
+      "predicted": 30.937,
+      "ape_ml": 0.501
+    },
+    {
+      "order_id": "O1530",
+      "garment_type": "tshirt",
+      "fabric_family": "polyester",
+      "qty": 200.0,
+      "customer": "new customer",
+      "actual": 82.791,
+      "predicted": 44.554,
+      "ape_ml": 0.462
+    },
+    {
+      "order_id": "O1621",
+      "garment_type": "apron",
+      "fabric_family": "twill_woven",
+      "qty": 5000.0,
+      "customer": "repeat customer",
+      "actual": 31.734,
+      "predicted": 46.082,
+      "ape_ml": 0.452
+    },
+    {
+      "order_id": "O1536",
+      "garment_type": "apron",
+      "fabric_family": "polyester",
+      "qty": 7500.0,
+      "customer": "repeat customer",
+      "actual": 20.458,
+      "predicted": 29.419,
+      "ape_ml": 0.438
+    }
+  ]
+}

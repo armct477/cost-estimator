@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quoting custom uniforms with machine learning</title>
+<style>
+:root { color-scheme: light; --ink:#191919; --ink2:#5c5c5c; --line:#e7e7e7; --plane:#f9f9f9;
+  --accent:#257de0; --soft:#eef5fd; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#fff; }
+main { max-width: 860px; margin: 0 auto; padding: 48px 24px 96px; }
+header p.lede { font-size: 1.15rem; color: var(--ink2); max-width: 680px; }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; margin: 56px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 28px 0 6px; }
+.meta { color: var(--ink2); font-size: .9rem; }
+.kpis { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 12px; margin: 28px 0; }
+.kpi { background: var(--plane); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.kpi .v { font-size: 1.7rem; font-weight: 650; }
+.kpi .l { color: var(--ink2); font-size: .85rem; line-height: 1.35; }
+figure { margin: 20px 0; }
+figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+figcaption { color: var(--ink2); font-size: .88rem; margin-top: 6px; }
+.tbl { overflow-x: auto; margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--ink2); font-weight: 600; font-variant-numeric: tabular-nums; }
+td { font-variant-numeric: tabular-nums; }
+.callout { background: var(--soft); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; }
+.pending { background: #fff8e6; border-left: 3px solid #f2a600; padding: 10px 14px; border-radius: 0 8px 8px 0; }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin: 16px 0; font-size: .9rem; }
+.flow span.box { border:1px solid var(--line); background:var(--plane); border-radius:8px; padding:8px 12px; }
+.flow span.arrow { color: var(--ink2); }
+code { font-size: .88em; background: var(--plane); padding: 1px 5px; border-radius: 4px; }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }
+nav { font-size: .9rem; margin: 8px 0 0; }
+nav a { color: var(--accent); margin-right: 14px; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="meta">15.561 · HW4 · AI-assisted machine learning project</p>
+<h1>Quoting custom uniforms faster and more accurately with machine learning</h1>
+<p class="lede">A Thai custom uniform and corporate-apparel maker has to quote a cost for every
+order before it is produced. I trained a model on 1,768 past orders to estimate cost per piece
+from what is known at quoting time, and tested it on 2026 orders it had never seen. It halves the error of
+the company's rules of thumb and beats a careful costing formula, but it cannot reach "within ±5%" for most
+orders, and this page explains why.</p>
+<nav><a href="#problem">Problem</a><a href="#data">Data</a><a href="#approach">Approach</a>
+<a href="#results">Results</a><a href="#llm">LLM extraction</a><a href="#fails">Where it fails</a>
+<a href="#limits">Limitations</a><a href="https://github.com/armct477/cost-estimator">Code</a></nav>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">14.9%</div><div class="l">average error of the best model (Trees, 23 inputs (quote + description + history)) on 2026 orders</div></div>
+  <div class="kpi"><div class="v">21.4%</div><div class="l">average error of the best non-AI method (costing formula)</div></div>
+  <div class="kpi"><div class="v">79%</div><div class="l">of 2026 orders estimated within ±20% (baseline: 64%)</div></div>
+  <div class="kpi"><div class="v">79%</div><div class="l">of actual costs inside the model's 80% range (target 80%)</div></div>
+</div>
+
+<h2 id="problem">1. The problem</h2>
+<p>Every order is a custom job: a polo for a bank, sublimation-printed T-shirts for a marathon, aprons for a
+restaurant chain. Sales staff quote a price before the fabric is bought and the garment is cut. The real cost
+(fabric, rib, printing, embroidery, collars, zips, labour) is only known after production, when the costing
+team fills in the cost sheet. A cost estimate that is too low means a low-margin or loss-making order; one that
+is too high loses the deal.</p>
+<p><b>Can it be done without AI?</b> Yes, and it is today: staff use rules of thumb, a mental price list by
+garment and quantity, copy the cost of the customer's last similar order, or add up fabric, sewing and the usual
+print cost in a costing sheet. Those are the four non-AI baselines I compare against. <b>Why ML could do better:</b> cost depends on many factors at once (garment type, fabric family and
+weight, quantity, decoration, supplier, the customer's usual specification), and they interact. Large orders get
+cheaper per piece at a different rate for a sublimated polyester tee than for a woven work shirt. A model can learn those
+interactions from about 1,500 past orders, which no hand-made table can capture. The order descriptions are
+also free Thai text with inconsistent spelling, so turning them into usable inputs is itself a language task.</p>
+
+<h2 id="data">2. Data</h2>
+<p><b>Sources</b> (all internal company records):</p>
+<ul>
+<li><b>Cost-summary workbooks</b> for Thai years 2567, 2568 and 2569 (Jan 2024 to May 2026): one row per
+production order with quantity, customer, fabric, suppliers, the sewing labour cost and the final cost
+breakdown. These supply the target. The sewing labour cost comes from the sewing subcontractor's piece rate,
+which is agreed before the quote, so it is a legitimate input.</li>
+<li><b>Fabric purchase-order book</b> (2022–2026): about 3,800 fabric and rib purchase lines with fabric code,
+quantity and, from 2025, unit price. 2025 cost sheets reference their fabric PO numbers, which links 457 orders to
+the exact fabric they used.</li>
+<li><b>Inventory map</b> (snapshot of 1 July 2025): about 1,300 fabric codes with type, supplier, width, unit
+(kg for knits, yards for wovens) and unit price.</li>
+</ul>
+<p>The repository contains only an <b>anonymized</b> version (<code>data/orders_anonymized.csv</code>,
+<code>data/features_fabric.csv</code>):</p>
+<ul>
+<li>Customers, salespeople, fabric suppliers and print/embroidery vendors are replaced by codes
+(<code>C001</code>, <code>S01</code>, <code>F001</code>, <code>D001</code>). Identical job descriptions share a
+code (<code>J0001</code>), so repeat orders can be recognised without publishing the text.</li>
+<li>All money values are multiplied by a private random factor. Every headline metric is a percentage error, which
+the scaling does not change.</li>
+<li>The free-text job descriptions often name the client's brand, so they are not published. Only the
+structured attributes extracted from them are published.</li>
+</ul>
+<p><b>Cleaning:</b> of 1,945 sheet rows, 1,780 have a quantity and a total cost. I excluded 12
+(10 cost/price entry error, 2 no job description), leaving 1,768 orders from
+241 customers. The fabric weight is parsed from text such as "210 กรัม"; it is missing for about 40% of orders.</p>
+<p><b>Target:</b> total cost ÷ quantity = cost per piece, modelled on a log scale because it spans from about 7
+to over 900 (rescaled units) and errors are naturally relative.</p>
+<p><b>Inputs (only what is known when quoting).</b> The main model uses 23 inputs in four groups:</p>
+<ul>
+<li><b>The 8 quote inputs</b> the business named: customer, order quantity, fabric price per kg (per yard for
+wovens), fabric colour, fabric weight, fabric type, print/embroidery vendor, and sewing labour cost per piece.
+The colour is read from the text (e.g. "สีกรมท่า" = navy); the fabric type and price come from the PO book and the
+inventory map; prices come only from the July-2025 catalog and POs dated up to the end of 2025, so no 2026 price is
+used to predict 2026 orders.</li>
+<li><b>The garment description</b> read from the Thai text: garment type, collar, fabric family, fabric code,
+sublimation print, contrast panels, kids' sizing.</li>
+<li><b>Fabric details:</b> a fabric-cost estimate (catalog price × typical fabric used per piece for that garment,
+learned from 2025 orders whose POs belong to them alone), the fabric supplier and unit, and a quantity band.</li>
+<li><b>History from strictly earlier orders:</b> the last cost of the same job (repeat orders), this customer's
+last order of the same fabric and garment, their median past cost, the print vendor's usual print cost per piece
+for this garment, the usual trims cost for the garment, and how far actual fabric cost has run above or below the
+estimate for this fabric.</li>
+</ul>
+<p>The cost-breakdown columns (fabric, print, trims) are only filled in after production. They are <b>never</b>
+used for the order itself, only through earlier orders, which the company would know when quoting. This is
+unit-tested.</p>
+
+<h2 id="approach">3. Approach</h2>
+<div class="flow"><span class="box">Thai job + fabric text</span><span class="arrow">→</span>
+<span class="box">Attribute extraction<br><small>keyword rules or Claude</small></span><span class="arrow">→</span>
+<span class="box">+ fabric price from PO book &amp; catalog</span><span class="arrow">→</span>
+<span class="box">+ sewing labour, quantity, customer, vendors</span><span class="arrow">→</span>
+<span class="box">+ history of earlier orders</span><span class="arrow">→</span>
+<span class="box">Gradient-boosted trees</span><span class="arrow">→</span>
+<span class="box">Cost per piece + 80% range</span></div>
+
+<h3>Models compared</h3>
+<ul>
+<li><b>Baseline 1, lookup table (non-AI):</b> median cost per piece for the same garment type and quantity band in
+2024-25, like a price list.</li>
+<li><b>Baseline 2, last similar order (non-AI):</b> the cost of this customer's most recent order of the same
+garment type; falls back to the lookup table for new combinations. This is what staff often do.</li>
+<li><b>Baseline 3, fabric estimate ÷ fabric share (non-AI, uses the new data):</b> the fabric-cost estimate
+divided by the usual fabric share of total cost for that garment type in 2024-25.</li>
+<li><b>Baseline 4, costing formula (non-AI, same information as the model):</b> fabric-cost estimate + sewing
+labour cost + the usual remaining cost per piece (print, trims) for that garment type and print vendor in 2024-25.
+This is what a careful costing clerk would do in Excel, and it is the strongest non-AI method.</li>
+<li><b>Ridge regression:</b> a linear model on one-hot categories and numeric inputs. It is transparent and stable,
+but it can only add effects, not combine them.</li>
+<li><b>Gradient-boosted trees</b> (scikit-learn <code>HistGradientBoostingRegressor</code>): handles
+categorical inputs, missing values (fabric weight) and interactions natively. It works well on small tabular data,
+whereas neural networks need far more than 1,500 rows.</li>
+</ul>
+<p><b>Which inputs.</b> I started from the 8 inputs the business uses when quoting, then ran an automated
+search over about 6,900 combinations of inputs, three ways of expressing the target (cost per piece, cost relative
+to labour, cost relative to fabric + labour) and tree settings. Each combination was scored by expanding-window
+cross-validation on 2024-25 orders only; 2026 orders played no part. The search added the garment description and
+the order-history inputs above, and its best configuration is the main model. The search script is in the
+repository (<code>scripts/feature_search.py</code>).</p>
+<p><b>Why trees over the alternatives.</b> On the time-ordered cross-validation inside the training years, trees
+had lower error than ridge with the same inputs
+(16.9% vs 18.1% MAPE for the main model's inputs).
+The tradeoff is interpretability: ridge gives one coefficient per input, while trees need permutation importance to
+explain. A neural network or an LLM asked to predict the cost directly were not used. With about 1,500 rows,
+neither is likely to beat trees, both are harder to validate, and an LLM gives no calibrated range.</p>
+
+<h3>Evaluation design</h3>
+<ul>
+<li><b>Train:</b> 1,513 orders from Jan 2024 - Dec 2025. <b>Test:</b> 255 orders
+from Jan-May 2026, held out and used once, after all choices were made. The split is by time, the
+way the tool would be used: learn from the past, quote the future. A random split would leak information
+about the same customer's simultaneous orders.</li>
+<li>Hyper-parameters (ridge penalty; tree depth, learning rate, leaf size, regularization) and the final model
+were chosen with 4-fold expanding-window cross-validation inside the training years only.</li>
+<li>Customer-history features use strictly earlier orders (this is unit-tested).</li>
+</ul>
+<h3>Metrics, and why these</h3>
+<ul>
+<li><b>MAPE</b> (mean absolute % error): staff think in relative terms ("we were 15% off"), and it is
+unaffected by the money rescaling. <b>MdAPE</b> (median) shows the typical order without being dominated by a few
+huge misses.</li>
+<li><b>Share within ±5% / ±10% / ±20%:</b> roughly how often the estimate is good enough to quote from directly.</li>
+<li><b>Under-estimated by &gt;10%:</b> the costly failure, since such an order would be priced on too low a cost.</li>
+<li><b>Value-weighted APE:</b> errors weighted by order value, because a miss on a 50,000-piece order matters more
+than on a 50-piece one.</li>
+<li><b>Paired bootstrap 95% confidence intervals</b> on MAPE differences, because the test set has only 255 orders.</li>
+<li><b>Coverage of the 80% range:</b> whether the stated uncertainty can be trusted.</li>
+</ul>
+
+<h2 id="results">4. Results on unseen 2026 orders</h2>
+<figure><img src="assets/fig_model_comparison.png" alt="Bar chart of mean absolute percentage error by approach">
+<figcaption>Gray: non-AI baselines. Blue: ML models.</figcaption></figure>
+<div class="tbl"><table class=""><thead><tr><th>Approach</th><th>MAPE</th><th>MdAPE</th><th>Within ±5%</th><th>Within ±10%</th><th>Within ±20%</th><th>Under by &gt;10%</th><th>Value-wtd APE</th></tr></thead><tbody><tr><td><b>Trees, 23 inputs (quote + description + history)</b></td><td>14.9%</td><td>9.7%</td><td>30%</td><td>51%</td><td>79%</td><td>20%</td><td>17.9%</td></tr><tr><td>Trees, 8 quote inputs</td><td>15.7%</td><td>9.8%</td><td>26%</td><td>51%</td><td>76%</td><td>20%</td><td>17.4%</td></tr><tr><td>Ridge, 23 inputs (quote + description + history)</td><td>17.4%</td><td>10.0%</td><td>26%</td><td>50%</td><td>71%</td><td>21%</td><td>19.9%</td></tr><tr><td>Ridge, 8 quote inputs</td><td>19.1%</td><td>12.7%</td><td>22%</td><td>40%</td><td>70%</td><td>28%</td><td>19.4%</td></tr><tr><td>Trees + keyword rules features + fabric prices</td><td>20.3%</td><td>11.9%</td><td>23%</td><td>45%</td><td>67%</td><td>27%</td><td>25.1%</td></tr><tr><td>Trees + keyword rules features</td><td>21.3%</td><td>12.4%</td><td>22%</td><td>41%</td><td>68%</td><td>32%</td><td>26.9%</td></tr><tr><td>Baseline: costing formula</td><td>21.4%</td><td>14.5%</td><td>22%</td><td>40%</td><td>64%</td><td>26%</td><td>29.6%</td></tr><tr><td>Trees, no text, fabric prices</td><td>22.8%</td><td>13.2%</td><td>20%</td><td>39%</td><td>62%</td><td>33%</td><td>27.1%</td></tr><tr><td>Ridge + keyword rules features + fabric prices</td><td>22.8%</td><td>13.3%</td><td>19%</td><td>40%</td><td>69%</td><td>32%</td><td>26.4%</td></tr><tr><td>Trees, 7 quote inputs (no labour cost)</td><td>24.2%</td><td>15.1%</td><td>20%</td><td>36%</td><td>62%</td><td>33%</td><td>29.2%</td></tr><tr><td>Ridge + keyword rules features</td><td>24.6%</td><td>15.0%</td><td>18%</td><td>34%</td><td>62%</td><td>33%</td><td>27.8%</td></tr><tr><td>Ridge, no text, fabric prices</td><td>26.4%</td><td>16.4%</td><td>15%</td><td>32%</td><td>57%</td><td>37%</td><td>26.3%</td></tr><tr><td>Ridge, 7 quote inputs (no labour cost)</td><td>28.5%</td><td>20.1%</td><td>10%</td><td>25%</td><td>50%</td><td>38%</td><td>30.3%</td></tr><tr><td>Trees, no text features</td><td>28.8%</td><td>20.1%</td><td>16%</td><td>36%</td><td>50%</td><td>31%</td><td>32.1%</td></tr><tr><td>Baseline: fabric estimate ÷ fabric share</td><td>30.0%</td><td>18.1%</td><td>15%</td><td>29%</td><td>53%</td><td>35%</td><td>34.0%</td></tr><tr><td>Baseline: last similar order</td><td>31.0%</td><td>19.9%</td><td>20%</td><td>38%</td><td>50%</td><td>33%</td><td>34.0%</td></tr><tr><td>Baseline: lookup table</td><td>34.0%</td><td>23.3%</td><td>15%</td><td>27%</td><td>43%</td><td>37%</td><td>32.5%</td></tr><tr><td>Ridge, no text features</td><td>34.1%</td><td>23.1%</td><td>10%</td><td>25%</td><td>44%</td><td>42%</td><td>32.9%</td></tr></tbody></table></div>
+<div class="callout">
+<p><b>The ML model beats the best non-AI method:</b> MAPE 14.9% vs 21.4%,
+a difference of -6.6 pts (95% CI -8.8 to -4.4). Its typical (median) error is 9.7% against
+14.5%.</p>
+<p><b>The sewing labour cost is the single most valuable input:</b> it carries both the labour cost itself and
+how complex the garment is. Removing it from the 8 quote inputs raises MAPE from
+15.7% to 24.2%
+(-8.5 pts (95% CI -12.3 to -5.2)).</p>
+<p><b>The extra inputs from the search help only a little:</b> the 23-input model is -0.8 pts (95% CI -2.2 to +0.6) against the 8 quote
+inputs alone. It was chosen by cross-validation before the test, and the test agrees in direction, but the gain is
+not statistically clear. A business that wants a simpler tool loses little by using the 8 inputs.</p>
+<p><b>Trees beat the linear model</b> with the same inputs: -2.5 pts (95% CI -3.9 to -1.1).</p>
+</div>
+<h3>What each group of inputs adds</h3>
+<div class="tbl"><table class=""><thead><tr><th>Inputs (gradient-boosted trees)</th><th>MAPE</th><th>Within ±10%</th><th>Within ±20%</th></tr></thead><tbody><tr><td>Customer, suppliers, quantity and history only</td><td>28.8%</td><td>36%</td><td>50%</td></tr><tr><td>+ garment description read from the text</td><td>21.3%</td><td>41%</td><td>68%</td></tr><tr><td>+ fabric type and catalog price</td><td>20.3%</td><td>45%</td><td>67%</td></tr><tr><td>Your 8 quote inputs, without the labour cost</td><td>24.2%</td><td>36%</td><td>62%</td></tr><tr><td>The 8 quote inputs (incl. sewing labour cost per piece)</td><td>15.7%</td><td>51%</td><td>76%</td></tr><tr><td><b>23 inputs: quote + description + order history (main model)</b></td><td>14.9%</td><td>51%</td><td>79%</td></tr></tbody></table></div>
+<p>Describing the product (garment text, fabric price) takes the error from about 29% to 20%; the labour cost takes
+it to about 15%; order history adds a little more.</p>
+<h3>Tight tolerances</h3>
+<p>Gains in share of orders within ±5/10/20% of the actual cost, best model minus each non-AI method
+(percentage points, 95% bootstrap CI; a CI that includes 0 means no clear difference):</p>
+<div class="tbl"><table class=""><thead><tr><th>Compared with</th><th>Within ±5%</th><th>Within ±10%</th><th>Within ±20%</th></tr></thead><tbody><tr><td>Baseline: lookup table</td><td>+15 pts (+9 to +21)</td><td>+25 pts (+17 to +32)</td><td>+36 pts (+29 to +43)</td></tr><tr><td>Baseline: last similar order</td><td>+10 pts (+2 to +17)</td><td>+14 pts (+5 to +22)</td><td>+29 pts (+22 to +36)</td></tr><tr><td>Baseline: fabric estimate ÷ fabric share</td><td>+15 pts (+8 to +22)</td><td>+22 pts (+15 to +30)</td><td>+26 pts (+19 to +33)</td></tr><tr><td>Baseline: costing formula</td><td>+8 pts (+0 to +15)</td><td>+11 pts (+4 to +18)</td><td>+16 pts (+10 to +22)</td></tr></tbody></table></div>
+<p> Against <i>lookup table</i> and <i>last similar order</i> and <i>fabric estimate ÷ fabric share</i> and <i>costing formula</i>, the model is clearly better at every tolerance. Only about one order in three or four is costed to within ±5% by any method, so the estimate is
+a starting point for the quote, not a replacement for the costing team.</p>
+<h3>How accurate can it get?</h3>
+<p>I hoped for 85% of orders within ±20%; the model reaches 79%. One way to see the
+ceiling: among 70 near-identical repeat orders (same customer, same job description, quantity within a
+factor of 1.5), the cost per piece of the second order differed from the first by a median of
+8%, and only 80% were within ±20% of each other. Part of every order's
+cost is noise that no field on the order form explains: how efficiently the fabric was cut, re-work, the price
+actually paid for that roll. Closing the gap needs new information rather than a cleverer model, above all the
+planned fabric quantity per order from the cutting plan and the print price per job (section 8).</p>
+<figure><img src="assets/fig_pred_vs_actual.png" alt="Scatter plot of predicted versus actual cost per piece" style="max-width:520px">
+<figcaption>Each dot is a 2026 order. Most sit inside the ±20% band; the outliers are discussed in section 6.</figcaption></figure>
+
+<h3>A range, not just a number</h3>
+<p>For quoting, a range is more useful than a single number. Quantile trees (10th and 90th percentile) on their own
+were over-confident: only 68% of 2026 costs fell inside their "80%" range. I
+calibrated them with <b>conformalized quantile regression</b>, using Jul-Dec 2025 as a calibration set inside the
+training data. The calibrated range covered <b>79%</b> of 2026 orders, close to the
+80% target. The price is a wider range: the median order's range is ±26%
+around the estimate.</p>
+
+<h3>What the model relies on</h3>
+<figure><img src="assets/fig_importance.png" alt="Permutation importance of inputs" style="max-width:620px">
+<figcaption>Permutation importance on the test set: how much the error grows when one input is shuffled.
+Top inputs: sewing labour cost, fabric-cost estimate, fabric weight, fabric supplier, quantity, customer.</figcaption></figure>
+
+<h2 id="llm">5. Using an LLM to read the order descriptions</h2>
+<p>The job descriptions are short, messy Thai text such as "เสื้อคอโปโล สีกรมท่า แขนจั้ม" (polo shirt, navy, ribbed
+cuffs) or "เสื้อคอกลม แขนยาว พิมพ์ซับ หน้า / หลัง" (long-sleeve crew-neck, sublimation printed front/back). The
+fabric field has the same fabric spelled many ways ("โปลี I 465", "โปลี I465", "ไมโคร I465"). Before the cost model can
+use them, they must become structured attributes: 7 of the main model's 23 inputs come from this text. I built
+two extractors with the same output schema:</p>
+<ul>
+<li><b>Keyword rules (non-AI):</b> about 30 hand-written Thai keyword patterns. They are fast, free and
+transparent, but brittle. For example, "เด็กปั้ม" (gas-station attendant) trips the "เด็ก" (child) rule, and new
+spellings are missed.</li>
+<li><b>Claude</b> (<code>claude-opus-5-5</code> via the Anthropic API): reads batches of 40 descriptions with a
+glossary of the categories. Structured outputs force every answer into a valid category. Results are cached, so the
+pipeline is reproducible and every unique description is paid for only once.</li>
+</ul>
+<p><b>How it is evaluated:</b> I hand-labelled a sample of 100 descriptions (70 random, 30 from rarer garment
+types) without seeing either extractor's answers. Both extractors are then scored against those labels.</p>
+<p class="pending">Pending: the hand-labelled test set is being prepared. This table fills in when <code>eval_extraction.py</code> has been run.</p>
+<p class="pending">Pending: the cost-model comparison with Claude-extracted attributes appears here after <code>extract_llm.py</code> has run.</p>
+<p>Both extractors feed the <i>same</i> tree model, so this measures whether better reading of the text turns
+into better cost estimates. Because the business would otherwise maintain the keyword list by hand, this is
+also a comparison of an AI and a non-AI way to do the same data-preparation job.</p>
+
+<h2 id="fails">6. Where it still fails</h2>
+<figure><img src="assets/fig_error_by_garment.png" alt="Median error by garment type, model vs baseline">
+<figcaption>Median absolute % error by garment type on 2026 orders (types with at least 5 test orders).</figcaption></figure>
+<ul>
+<li><b>Common garments are where ML wins:</b> T-shirts, polos, aprons and shirts make up most of the volume. There the
+model's median error is 6%–9%,
+against 6%–19% for the best non-AI method.</li>
+<li><b>Where the non-AI method does better:</b> pants (12 orders: model 13% vs 11% median error), shirt (10 orders: model 6% vs 6% median error), work_shirt (10 orders: model 12% vs 7% median error). These types have few training examples and few
+2026 test orders, so these comparisons are noisy. Their cost depends on details the data lacks (pants: pockets,
+waistband, sizes; work shirts: reflective tape, pockets). An obvious production rule is to show the model's
+estimate next to the customer's last cost for exact repeat orders.</li>
+<li><b>New customers:</b> the median error is similar, but the mean is much worse, driven by a few extreme cases.</li>
+<li><b>Extreme outliers:</b> several of the biggest misses have an actual cost per piece far below or above
+anything similar in the past. Some are most likely cut-make-trim jobs where the client supplied the fabric; the
+data has no field for that, so no model can learn it.</li>
+</ul>
+<div class="tbl"><table class=""><thead><tr><th>Quantity band</th><th>Orders</th><th>Model MdAPE</th><th>Baseline MdAPE</th></tr></thead><tbody><tr><td>3k+</td><td>91</td><td>7.4%</td><td>17.2%</td></tr><tr><td>300-999</td><td>57</td><td>10.6%</td><td>9.0%</td></tr><tr><td>1k-3k</td><td>51</td><td>8.7%</td><td>15.9%</td></tr><tr><td>100-299</td><td>34</td><td>15.6%</td><td>17.0%</td></tr><tr><td>&lt;100</td><td>22</td><td>13.5%</td><td>10.6%</td></tr></tbody></table></div>
+<div class="tbl"><table class=""><thead><tr><th>Customer</th><th>Orders</th><th>Model MdAPE</th><th>Model MAPE</th><th>Baseline MdAPE</th></tr></thead><tbody><tr><td>repeat customer</td><td>237</td><td>9.9%</td><td>13.5%</td><td>14.6%</td></tr><tr><td>new customer</td><td>18</td><td>7.6%</td><td>33.2%</td><td>9.6%</td></tr></tbody></table></div>
+<h3>Largest misses</h3>
+<div class="tbl"><table class=""><thead><tr><th>Order</th><th>Garment</th><th>Fabric</th><th>Qty</th><th>Customer</th><th>Actual</th><th>Predicted</th><th>Error</th></tr></thead><tbody><tr><td>O1535</td><td>tshirt</td><td>polyester</td><td>130,000</td><td>new customer</td><td>6.8</td><td>31.9</td><td>368%</td></tr><tr><td>O1582</td><td>tshirt</td><td>polyester</td><td>170</td><td>repeat customer</td><td>43.3</td><td>96.8</td><td>124%</td></tr><tr><td>O1635</td><td>polo</td><td>drytex</td><td>197</td><td>repeat customer</td><td>66.7</td><td>148.7</td><td>123%</td></tr><tr><td>O1647</td><td>tshirt</td><td>polyester</td><td>156,365</td><td>repeat customer</td><td>18.9</td><td>31.9</td><td>69%</td></tr><tr><td>O1563</td><td>cap</td><td>twill_woven</td><td>500</td><td>repeat customer</td><td>65.2</td><td>100.0</td><td>54%</td></tr><tr><td>O1608</td><td>pants</td><td>rayon_silk</td><td>200</td><td>repeat customer</td><td>536.1</td><td>259.6</td><td>52%</td></tr></tbody></table></div>
+
+<h2 id="errors">7. Handling errors and unexpected inputs</h2>
+<ul>
+<li><b>Quoting tool</b> (<code>src/predict.py</code>): validates every input, rejects impossible values with a clear
+message (missing, zero, negative or fractional quantity; negative labour cost; an unknown colour; non-numeric fields;
+categories outside the schema; input that is not JSON) and <i>warns</i> instead of failing when an input is unusual:
+quantity outside the training range, an implausible fabric weight (ignored), a missing labour cost, an unseen
+customer or supplier (treated as "OTHER"), a fabric not found in the catalog, a job ID with no earlier orders, or a
+new customer. Every answer comes with an 80% range, so uncertainty is visible.</li>
+<li><b>LLM extraction:</b> structured outputs guarantee valid categories. Records the model skips are retried, a
+failed or refused request is retried once, and anything still missing falls back to the keyword rules and is
+flagged. Missing credentials stop the run with instructions, and an output that hit the length limit is treated
+as a failure rather than parsed.</li>
+<li><b>Data preparation:</b> a missing workbook or a missing expected column raises an error naming it. Placeholder
+rows and data-entry errors are excluded and counted, not silently dropped.</li>
+<li>17 unit tests (<code>tests/</code>) cover these cases, the colour and fabric-code rules and the leakage checks on
+history features.</li>
+</ul>
+
+<h2 id="limits">8. Limitations</h2>
+<ul>
+<li><b>Small test set:</b> 255 orders in five months. The confidence intervals are wide, and the cost structure (fabric
+prices, wages) can drift. The model should be re-trained as new months are costed.</li>
+<li><b>Actual costs only for won orders:</b> the data has no lost quotes, so this is a cost model, not a price
+or win-probability model.</li>
+<li><b>The labour cost must be known when quoting.</b> The model assumes the sewing piece rate is agreed before
+the quote, as it is at this company. Where it is not, accuracy drops to the 7-input row above.</li>
+<li><b>Missing information:</b> the planned fabric quantity per order, the print price per job, print size and
+positions, and whether the client supplied the fabric are not recorded. In a diagnostic test, knowing the actual
+fabric cost per piece alone would cut the error of the earlier model roughly in half, so recording the planned
+fabric quantity would help more than any model change.</li>
+<li><b>Searching many models:</b> choosing among about 6,900 configurations can flatter the cross-validation score.
+The untouched 2026 test is the honest check, and it shows the searched model only slightly ahead of the simpler
+8-input model.</li>
+<li><b>History features</b> assume the costs of earlier orders are known when quoting. In practice costing lags
+production by a few weeks.</li>
+<li><b>Anonymization:</b> rescaling and coding protect the company, but readers cannot see absolute baht values.</li>
+</ul>
+
+<h2>9. Reproducing this page</h2>
+<p>Code, anonymized data and instructions: <a href="https://github.com/armct477/cost-estimator">https://github.com/armct477/cost-estimator</a>. With only the repository you can
+re-run the models, the metrics, the charts and this page. The raw workbooks and the Claude cache stay
+private.</p>
+</main>
+</body>
+</html>

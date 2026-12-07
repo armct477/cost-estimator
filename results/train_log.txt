@@ -1,0 +1,120 @@
+train orders: 1513 (2024-2025) | test orders: 255 (2026)
+  fitted Trees, no text features: CV MAPE 0.321
+  fitted Trees + keyword rules features: CV MAPE 0.230
+  fitted Trees, no text, fabric prices: CV MAPE 0.245
+  fitted Trees + keyword rules features + fabric prices: CV MAPE 0.216
+  fitted Trees, 8 quote inputs: CV MAPE 0.187
+  fitted Trees, 7 quote inputs (no labour cost): CV MAPE 0.283
+  fitted search model: CV MAPE 0.169
+                                                   MAPE  MdAPE  within_5pct  within_10pct  within_20pct  under_by_10pct_plus  value_weighted_APE
+Trees, 23 inputs (quote + description + history)  0.149  0.097        0.298         0.514         0.792                0.196               0.179
+Trees, 8 quote inputs                             0.157  0.098        0.259         0.510         0.757                0.196               0.174
+Ridge, 23 inputs (quote + description + history)  0.174  0.100        0.263         0.498         0.706                0.212               0.199
+Ridge, 8 quote inputs                             0.191  0.127        0.216         0.400         0.698                0.278               0.194
+Trees + keyword rules features + fabric prices    0.203  0.119        0.231         0.447         0.675                0.275               0.251
+Trees + keyword rules features                    0.213  0.124        0.216         0.412         0.678                0.318               0.269
+Baseline: costing formula                         0.214  0.145        0.220         0.404         0.635                0.263               0.296
+Trees, no text, fabric prices                     0.228  0.132        0.196         0.392         0.624                0.333               0.271
+Ridge + keyword rules features + fabric prices    0.228  0.133        0.188         0.400         0.690                0.318               0.264
+Trees, 7 quote inputs (no labour cost)            0.242  0.151        0.200         0.357         0.620                0.329               0.292
+Ridge + keyword rules features                    0.246  0.150        0.176         0.341         0.620                0.333               0.278
+Ridge, no text, fabric prices                     0.264  0.164        0.149         0.318         0.573                0.373               0.263
+Ridge, 7 quote inputs (no labour cost)            0.285  0.201        0.102         0.247         0.498                0.384               0.303
+Trees, no text features                           0.288  0.201        0.161         0.357         0.498                0.314               0.321
+Baseline: fabric estimate ÷ fabric share          0.300  0.181        0.149         0.294         0.533                0.349               0.340
+Baseline: last similar order                      0.310  0.199        0.200         0.376         0.502                0.329               0.340
+Baseline: lookup table                            0.340  0.233        0.149         0.267         0.427                0.369               0.325
+Ridge, no text features                           0.341  0.231        0.102         0.251         0.435                0.420               0.329
+{
+  "best_model": "Trees, 23 inputs (quote + description + history)",
+  "best_baseline": "Baseline: costing formula",
+  "comparisons": {
+    "Trees, 23 inputs (quote + description + history) vs Baseline: costing formula": {
+      "diff": -0.06556363679384039,
+      "ci95": [
+        -0.08797269353189263,
+        -0.04406619684107352
+      ],
+      "p_a_not_better": 0.0
+    },
+    "Trees, 23 inputs (quote + description + history) vs Trees, no text features": {
+      "diff": -0.1389552631336186,
+      "ci95": [
+        -0.179244078009406,
+        -0.10468968473164818
+      ],
+      "p_a_not_better": 0.0
+    },
+    "Trees, 23 inputs (quote + description + history) vs Trees + keyword rules features": {
+      "diff": -0.06375787432772484,
+      "ci95": [
+        -0.09622985700025233,
+        -0.03722715172663179
+      ],
+      "p_a_not_better": 0.0
+    },
+    "Trees, 23 inputs (quote + description + history) vs Ridge + same features": {
+      "diff": -0.02511137084186779,
+      "ci95": [
+        -0.0390183161568963,
+        -0.01143362079754508
+      ],
+      "p_a_not_better": 0.0
+    },
+    "fabric prices added (Trees + keyword rules)": {
+      "diff": -0.010059995897761798,
+      "ci95": [
+        -0.021864181846289694,
+        0.000977434950494597
+      ],
+      "p_a_not_better": 0.0366
+    },
+    "fabric prices added (Trees, no text)": {
+      "diff": -0.060341526659345585,
+      "ci95": [
+        -0.09224645698244564,
+        -0.031746189666136945
+      ],
+      "p_a_not_better": 0.0
+    },
+    "labour cost added (8 vs 7 quote inputs)": {
+      "diff": -0.08514128901167953,
+      "ci95": [
+        -0.12252187780088945,
+        -0.05164201714943227
+      ],
+      "p_a_not_better": 0.0
+    },
+    "8 quote inputs vs garment description + fabric prices": {
+      "diff": -0.04553778623920046,
+      "ci95": [
+        -0.08416563928423645,
+        -0.01534363924686
+      ],
+      "p_a_not_better": 0.0004
+    },
+    "search model vs 8 quote inputs": {
+      "diff": -0.00816009219076258,
+      "ci95": [
+        -0.02161169742328263,
+        0.005798484814757703
+      ],
+      "p_a_not_better": 0.1192
+    },
+    "search model vs costing formula": {
+      "diff": -0.06556363679384039,
+      "ci95": [
+        -0.08797269353189263,
+        -0.04406619684107352
+      ],
+      "p_a_not_better": 0.0
+    }
+  },
+  "interval_80": {
+    "raw_quantile_coverage": 0.6784313725490196,
+    "conformal_coverage": 0.788235294117647,
+    "q_hat_log": 0.05080479720912668,
+    "median_relative_width": 0.5229600904460057
+  }
+}
+saved models/cost_model.joblib
