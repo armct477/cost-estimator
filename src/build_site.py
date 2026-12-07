@@ -12,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -90,17 +91,29 @@ def main() -> None:
     lab_cmp = C.get("labour cost added (8 vs 7 quote inputs)")
     s8_cmp = C.get("search model vs 8 quote inputs")
 
-    # How close can any estimate get? Near-identical repeat orders: same customer, same job description,
-    # quantity within a factor of 1.5. Their cost difference is noise no input on the order form explains.
-    oo = orders[orders["exclude_reason"].isna()].sort_values("order_id")
+    # How close can any estimate get? The nearest the data has to the same order made twice: consecutive
+    # orders of the same job description for the same customer, quantity within a factor of 1.2.
+    parts = ["fabric_cost_idx", "print_cost_idx", "trims_cost_idx", "labour_cost_idx"]
+    oo = orders[orders["exclude_reason"].isna() & (orders["job_id"] != "UNKNOWN")].copy()
+    oo[parts] = oo[parts].fillna(0)
+    oo["other_cost_idx"] = oo["unit_cost_idx"] - oo[parts].sum(axis=1)
+    oo = oo.assign(t=oo["year_ad"] * 12 + oo["month"]).sort_values(["t", "order_id"])
     rep = []
-    for _, g in oo[oo["job_id"] != "UNKNOWN"].groupby(["customer_id", "job_id"]):
+    for _, g in oo.groupby(["customer_id", "job_id"]):
         g = g.reset_index(drop=True)
         for i in range(1, len(g)):
             a, b = g.loc[i - 1], g.loc[i]
-            if 0.67 <= b["qty"] / a["qty"] <= 1.5:
-                rep.append(abs(b["unit_cost_idx"] - a["unit_cost_idx"]) / b["unit_cost_idx"])
-    rep = pd.Series(rep)
+            if max(a["qty"], b["qty"]) / min(a["qty"], b["qty"]) < 1.2:
+                # each component's change, as a share of the first order's total cost per piece
+                moves = {c: abs(b[c] - a[c]) / a["unit_cost_idx"] for c in parts + ["other_cost_idx"]}
+                rep.append({"chg": b["unit_cost_idx"] / a["unit_cost_idx"] - 1,
+                            "fabric_main": max(moves, key=moves.get) == "fabric_cost_idx",
+                            "fabric_big": moves["fabric_cost_idx"] > 0.10})
+    rep = pd.DataFrame(rep)
+    rep_abs = rep["chg"].abs()
+    # If each order's cost = its expected cost x its own random variation, a pair's difference holds two
+    # orders' variation (sqrt(2) times one). Within +-20% of the expected cost <=> |log ratio| <= sqrt(2) log 1.2.
+    rep_ceiling = float((np.abs(np.log1p(rep["chg"])) <= np.sqrt(2) * np.log(1.2)).mean())
 
 
     seg_q = table(["Quantity band", "Orders", "Model MdAPE", "Baseline MdAPE"],
@@ -339,15 +352,25 @@ it to about 15%; order history adds a little more.</p>
 <p>{tol_text} Only about one order in three or four is costed to within ±5% by any method, so the estimate is
 a starting point for the quote, not a replacement for the costing team.</p>
 <h3>How accurate can it get?</h3>
-<p>I hoped for 85% of orders within ±20%; the model reaches {pct(R[best]['within_20pct'], 0)}. One way to see the
-ceiling: among {len(rep)} near-identical repeat orders (same customer, same job description, quantity within a
-factor of 1.5), the cost per piece of the second order differed from the first by a median of
-{pct(rep.median(), 0)}, and only {pct((rep <= 0.20).mean(), 0)} were within ±20% of each other. Part of every order's
-cost is noise that no field on the order form explains: how efficiently the fabric was cut, re-work, the price
-actually paid for that roll. Closing the gap needs new information rather than a cleverer model, above all the
-planned fabric quantity per order from the cutting plan and the print price per job (section 8).</p>
+<p>I hoped for 85% of orders within ±20%; the model reaches {pct(R[best]['within_20pct'], 0)}. To see how much
+of the remaining error any method could remove, I looked at the nearest thing the data has to the same order made
+twice: {len(rep)} repeat orders of the same job description for the same customer, with the quantity within a
+factor of 1.2. The cost per piece of the second order differed from the first by a median of only
+{pct(rep_abs.median(), 0)}, and {pct((rep_abs <= 0.20).mean(), 0)} were within ±20% of each other. So cost is
+fairly predictable when nothing changes. Each pair's difference adds up two orders' own random variation. Allowing
+for that, a model that knew every order's expected cost would get roughly {pct(rep_ceiling, 0)} of orders within
+±20% (a rough estimate from few pairs). The model's {pct(R[best]['within_20pct'], 0)} therefore leaves a real gap,
+not just noise.</p>
+<p><b>Most of that gap is fabric.</b> In {pct(rep['fabric_main'].mean(), 0)} of these repeat pairs, fabric cost per
+piece was the component that changed most, and in {pct(rep['fabric_big'].mean(), 0)} it alone moved the total by more
+than 10%. The order form does not record how much fabric each order is planned to use, and the amount actually used
+varies with cutting waste, the size mix and the roll bought. Across all repeat orders, some of the largest jumps
+look like bookkeeping rather than real cost. In one repeat job the quantity rose from 200 to 3,000 pieces, yet the cost per piece nearly
+doubled, almost all of it fabric. That suggests fabric bought for several orders was charged to one of them.
+Closing the gap needs new information rather than a cleverer model: above all the planned fabric quantity per order
+from the cutting plan, and fabric costs booked to the order that used them (section 7).</p>
 <figure><img src="assets/fig_pred_vs_actual.png" alt="Scatter plot of predicted versus actual cost per piece" style="max-width:520px">
-<figcaption>Each dot is a 2026 order. Most sit inside the ±20% band; the outliers are discussed in section 6.</figcaption></figure>
+<figcaption>Each dot is a 2026 order. Most sit inside the ±20% band; the outliers are discussed in section 5.</figcaption></figure>
 
 <h3>A range, not just a number</h3>
 <p>For quoting, a range is more useful than a single number. Quantile trees (10th and 90th percentile) on their own
@@ -409,6 +432,8 @@ the quote, as it is at this company. Where it is not, accuracy drops to the 7-in
 positions, and whether the client supplied the fabric are not recorded. In a diagnostic test, knowing the actual
 fabric cost per piece alone would cut the error of the earlier model roughly in half, so recording the planned
 fabric quantity would help more than any model change.</li>
+<li><b>Booked cost is not always real cost:</b> fabric bought for several orders may be charged to one of them, or
+leftover fabric reused at no cost. The model learns from the books, so it cannot be more accurate than they are.</li>
 <li><b>Searching many models:</b> choosing among about 6,900 configurations can flatter the cross-validation score.
 The untouched 2026 test is the honest check, and it shows the searched model only slightly ahead of the simpler
 8-input model.</li>
