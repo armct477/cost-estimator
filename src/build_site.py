@@ -1,8 +1,7 @@
 """Step 4: build the project webpage (docs/index.html) from the results files.
 
 Every number on the page is read from results/*.json and data/*.csv, so the page always
-matches the code. Sections about the Claude extractor show "pending" until
-extract_llm.py and eval_extraction.py have been run.
+matches the code.
 
 Usage: python src/build_site.py
 """
@@ -16,8 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LLM_FEATURES, ORDERS_PUBLIC, RESULTS, ROOT  # noqa: E402
-from schema import FIELDS  # noqa: E402
+from common import ORDERS_PUBLIC, RESULTS, ROOT  # noqa: E402
 
 REPO_URL = "https://github.com/armct477/cost-estimator"
 
@@ -38,13 +36,10 @@ def table(headers, rows, cls=""):
 
 def main() -> None:
     m = json.loads((RESULTS / "metrics.json").read_text())
-    ext_path = RESULTS / "extraction_eval.json"
-    ext = json.loads(ext_path.read_text()) if ext_path.exists() else None
     orders = pd.read_csv(ORDERS_PUBLIC)
     n_rows, n_excl = len(orders), int(orders["exclude_reason"].notna().sum())
     excl_reasons = orders["exclude_reason"].value_counts().to_dict()
     n_cust = orders.loc[orders["exclude_reason"].isna(), "customer_id"].nunique()
-    llm_ran = LLM_FEATURES.exists()
 
     R = m["results"]
     best, base = m["best_model"], m["best_baseline"]
@@ -119,28 +114,6 @@ def main() -> None:
                     esc(r["customer"]), f"{r['actual']:.1f}", f"{r['predicted']:.1f}", pct(r["ape_ml"], 0)]
                    for r in m["worst_10"][:6]])
 
-    if ext:
-        systems = [s for s in ["keyword_rules", "claude"] if s in next(iter(ext["fields"].values()))]
-        names = {"keyword_rules": "Keyword rules", "claude": "Claude"}
-        ext_rows = [[esc(f)] + [f"{pct(ext['fields'][f][s]['accuracy'], 0)} / {ext['fields'][f][s]['macro_f1']:.2f}"
-                                for s in systems] for f in FIELDS]
-        ext_rows.append(["<b>All 7 fields correct</b>"] + [f"<b>{pct(ext['all_fields_correct'][s], 0)}</b>"
-                                                           for s in systems])
-        ext_block = (f"<p>Scored against <b>{ext['n_labeled']}</b> hand-labelled descriptions "
-                     f"(accuracy / macro-F1):</p>" + table(["Field"] + [names[s] for s in systems], ext_rows))
-    else:
-        ext_block = ('<p class="pending">Pending: the hand-labelled test set is being prepared. '
-                     "This table fills in when <code>eval_extraction.py</code> has been run.</p>")
-    if llm_ran and "Trees + Claude features" in R:
-        c = m["comparisons"]["Trees + Claude vs Trees + keyword rules"]
-        llm_cost = (f"<p>Used as inputs to the cost model, Claude's attributes give a MAPE of "
-                    f"<b>{pct(R['Trees + Claude features']['MAPE'])}</b> against "
-                    f"<b>{pct(R['Trees + keyword rules features']['MAPE'])}</b> with the keyword rules "
-                    f"(difference {ci(c)}).</p>")
-    else:
-        llm_cost = ('<p class="pending">Pending: the cost-model comparison with Claude-extracted '
-                    "attributes appears here after <code>extract_llm.py</code> has run.</p>")
-
     imp = list(m["importance"].items())[:6]
     names_imp = {"log_labour": "sewing labour cost", "log_fabric_cost_est": "fabric-cost estimate",
                  "fabric_weight_g": "fabric weight", "fabric_supplier_id": "fabric supplier", "log_qty": "quantity",
@@ -179,7 +152,6 @@ th, td {{ text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--li
 th {{ color: var(--ink2); font-weight: 600; font-variant-numeric: tabular-nums; }}
 td {{ font-variant-numeric: tabular-nums; }}
 .callout {{ background: var(--soft); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; }}
-.pending {{ background: #fff8e6; border-left: 3px solid #f2a600; padding: 10px 14px; border-radius: 0 8px 8px 0; }}
 .flow {{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin: 16px 0; font-size: .9rem; }}
 .flow span.box {{ border:1px solid var(--line); background:var(--plane); border-radius:8px; padding:8px 12px; }}
 .flow span.arrow {{ color: var(--ink2); }}
@@ -201,7 +173,7 @@ from what is known at quoting time, and tested it on 2026 orders it had never se
 the company's rules of thumb and beats a careful costing formula, but it cannot reach "within ±5%" for most
 orders, and this page explains why.</p>
 <nav><a href="#problem">Problem</a><a href="#data">Data</a><a href="#approach">Approach</a>
-<a href="#results">Results</a><a href="#llm">LLM extraction</a><a href="#fails">Where it fails</a>
+<a href="#results">Results</a><a href="#fails">Where it fails</a>
 <a href="#limits">Limitations</a><a href="{REPO_URL}">Code</a></nav>
 </header>
 
@@ -224,7 +196,7 @@ print cost in a costing sheet. Those are the four non-AI baselines I compare aga
 weight, quantity, decoration, supplier, the customer's usual specification), and they interact. Large orders get
 cheaper per piece at a different rate for a sublimated polyester tee than for a woven work shirt. A model can learn those
 interactions from about 1,500 past orders, which no hand-made table can capture. The order descriptions are
-also free Thai text with inconsistent spelling, so turning them into usable inputs is itself a language task.</p>
+also free Thai text with inconsistent spelling, so they first have to be turned into structured inputs.</p>
 
 <h2 id="data">2. Data</h2>
 <p><b>Sources</b> (all internal company records):</p>
@@ -263,7 +235,9 @@ The colour is read from the text (e.g. "สีกรมท่า" = navy); the f
 inventory map; prices come only from the July-2025 catalog and POs dated up to the end of 2025, so no 2026 price is
 used to predict 2026 orders.</li>
 <li><b>The garment description</b> read from the Thai text: garment type, collar, fabric family, fabric code,
-sublimation print, contrast panels, kids' sizing.</li>
+sublimation print, contrast panels, kids' sizing. About 30 hand-written Thai keyword rules do this (for example
+"คอโปโล" = polo collar, "พิมพ์ซับ" = sublimation print). They are fast, free and transparent, but brittle: "เด็กปั้ม"
+(gas-station attendant) trips the "เด็ก" (child) rule, and new spellings are missed.</li>
 <li><b>Fabric details:</b> a fabric-cost estimate (catalog price × typical fabric used per piece for that garment,
 learned from 2025 orders whose POs belong to them alone), the fabric supplier and unit, and a quantity band.</li>
 <li><b>History from strictly earlier orders:</b> the last cost of the same job (repeat orders), this customer's
@@ -277,7 +251,7 @@ unit-tested.</p>
 
 <h2 id="approach">3. Approach</h2>
 <div class="flow"><span class="box">Thai job + fabric text</span><span class="arrow">→</span>
-<span class="box">Attribute extraction<br><small>keyword rules or Claude</small></span><span class="arrow">→</span>
+<span class="box">Attribute extraction<br><small>Thai keyword rules</small></span><span class="arrow">→</span>
 <span class="box">+ fabric price from PO book &amp; catalog</span><span class="arrow">→</span>
 <span class="box">+ sewing labour, quantity, customer, vendors</span><span class="arrow">→</span>
 <span class="box">+ history of earlier orders</span><span class="arrow">→</span>
@@ -388,29 +362,7 @@ around the estimate.</p>
 <figcaption>Permutation importance on the test set: how much the error grows when one input is shuffled.
 Top inputs: {imp_txt}.</figcaption></figure>
 
-<h2 id="llm">5. Using an LLM to read the order descriptions</h2>
-<p>The job descriptions are short, messy Thai text such as "เสื้อคอโปโล สีกรมท่า แขนจั้ม" (polo shirt, navy, ribbed
-cuffs) or "เสื้อคอกลม แขนยาว พิมพ์ซับ หน้า / หลัง" (long-sleeve crew-neck, sublimation printed front/back). The
-fabric field has the same fabric spelled many ways ("โปลี I 465", "โปลี I465", "ไมโคร I465"). Before the cost model can
-use them, they must become structured attributes: 7 of the main model's 23 inputs come from this text. I built
-two extractors with the same output schema:</p>
-<ul>
-<li><b>Keyword rules (non-AI):</b> about 30 hand-written Thai keyword patterns. They are fast, free and
-transparent, but brittle. For example, "เด็กปั้ม" (gas-station attendant) trips the "เด็ก" (child) rule, and new
-spellings are missed.</li>
-<li><b>Claude</b> (<code>claude-opus-5-5</code> via the Anthropic API): reads batches of 40 descriptions with a
-glossary of the categories. Structured outputs force every answer into a valid category. Results are cached, so the
-pipeline is reproducible and every unique description is paid for only once.</li>
-</ul>
-<p><b>How it is evaluated:</b> I hand-labelled a sample of 100 descriptions (70 random, 30 from rarer garment
-types) without seeing either extractor's answers. Both extractors are then scored against those labels.</p>
-{ext_block}
-{llm_cost}
-<p>Both extractors feed the <i>same</i> tree model, so this measures whether better reading of the text turns
-into better cost estimates. Because the business would otherwise maintain the keyword list by hand, this is
-also a comparison of an AI and a non-AI way to do the same data-preparation job.</p>
-
-<h2 id="fails">6. Where it still fails</h2>
+<h2 id="fails">5. Where it still fails</h2>
 <figure><img src="assets/fig_error_by_garment.png" alt="Median error by garment type, model vs baseline">
 <figcaption>Median absolute % error by garment type on 2026 orders (types with at least 5 test orders).</figcaption></figure>
 <ul>
@@ -431,7 +383,7 @@ data has no field for that, so no model can learn it.</li>
 <h3>Largest misses</h3>
 {worst}
 
-<h2 id="errors">7. Handling errors and unexpected inputs</h2>
+<h2 id="errors">6. Handling errors and unexpected inputs</h2>
 <ul>
 <li><b>Quoting tool</b> (<code>src/predict.py</code>): validates every input, rejects impossible values with a clear
 message (missing, zero, negative or fractional quantity; negative labour cost; an unknown colour; non-numeric fields;
@@ -439,17 +391,13 @@ categories outside the schema; input that is not JSON) and <i>warns</i> instead 
 quantity outside the training range, an implausible fabric weight (ignored), a missing labour cost, an unseen
 customer or supplier (treated as "OTHER"), a fabric not found in the catalog, a job ID with no earlier orders, or a
 new customer. Every answer comes with an 80% range, so uncertainty is visible.</li>
-<li><b>LLM extraction:</b> structured outputs guarantee valid categories. Records the model skips are retried, a
-failed or refused request is retried once, and anything still missing falls back to the keyword rules and is
-flagged. Missing credentials stop the run with instructions, and an output that hit the length limit is treated
-as a failure rather than parsed.</li>
 <li><b>Data preparation:</b> a missing workbook or a missing expected column raises an error naming it. Placeholder
 rows and data-entry errors are excluded and counted, not silently dropped.</li>
 <li>17 unit tests (<code>tests/</code>) cover these cases, the colour and fabric-code rules and the leakage checks on
 history features.</li>
 </ul>
 
-<h2 id="limits">8. Limitations</h2>
+<h2 id="limits">7. Limitations</h2>
 <ul>
 <li><b>Small test set:</b> 255 orders in five months. The confidence intervals are wide, and the cost structure (fabric
 prices, wages) can drift. The model should be re-trained as new months are costed.</li>
@@ -469,10 +417,9 @@ production by a few weeks.</li>
 <li><b>Anonymization:</b> rescaling and coding protect the company, but readers cannot see absolute baht values.</li>
 </ul>
 
-<h2>9. Reproducing this page</h2>
+<h2>8. Reproducing this page</h2>
 <p>Code, anonymized data and instructions: <a href="{REPO_URL}">{REPO_URL}</a>. With only the repository you can
-re-run the models, the metrics, the charts and this page. The raw workbooks and the Claude cache stay
-private.</p>
+re-run the models, the metrics, the charts and this page. The raw workbooks stay private.</p>
 </main>
 </body>
 </html>

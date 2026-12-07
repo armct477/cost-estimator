@@ -1,7 +1,7 @@
 """Step 2a (non-AI baseline): keyword rules that turn Thai job / fabric text into attributes.
 
 This is the "reasonable non-AI approach" for the text-structuring step: a hand-written keyword
-list of the kind a staff member could maintain in Excel. Same output schema as the LLM extractor.
+list of the kind a staff member could maintain in Excel.
 
 Usage: python src/extract_regex.py   ->  data/features_regex.csv (public, no free text)
 """

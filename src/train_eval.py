@@ -36,7 +36,7 @@ from sklearn.pipeline import make_pipeline  # noqa: E402
 from sklearn.preprocessing import OneHotEncoder, StandardScaler  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ASSETS, LLM_FEATURES, MODELS, ORDERS_PUBLIC, REGEX_FEATURES, RESULTS  # noqa: E402
+from common import ASSETS, MODELS, ORDERS_PUBLIC, REGEX_FEATURES, RESULTS  # noqa: E402
 from features import (CAT_COLS, FABRIC_CAT, FABRIC_NUM, NEW_COLS, NUM_COLS, QUOTE_CAT, QUOTE_NUM,  # noqa: E402
                       SEARCH_CAT, SEARCH_NUM, SEARCH_PARAMS, add_history, design, fit_levels, qty_band)
 
@@ -242,8 +242,6 @@ def fit_family(train: pd.DataFrame, test: pd.DataFrame, use_text: bool = True, u
 # ----------------------------------------------------------------------------- main
 def main() -> None:
     feature_sets = {"keyword_rules": REGEX_FEATURES}
-    if LLM_FEATURES.exists():
-        feature_sets["claude"] = LLM_FEATURES
     data = {k: load(v) for k, v in feature_sets.items()}
 
     # Baselines always use the keyword-rule garment type: they are the non-AI reference.
@@ -269,7 +267,7 @@ def main() -> None:
     variants = [("no_text", False)] + [(k, False) for k in data]
     if has_fabric:
         variants += [("no_text", True)] + [(k, True) for k in data]
-    names = {"no_text": "no text", "keyword_rules": "keyword rules", "claude": "Claude"}
+    names = {"no_text": "no text", "keyword_rules": "keyword rules"}
     fits, labels = {}, {}
     for src, fab in variants:
         df = data["keyword_rules" if src == "no_text" else src]
@@ -341,9 +339,6 @@ def main() -> None:
             ape["Trees, 8 quote inputs"], ape["Trees + keyword rules features + fabric prices"])
         comparisons["search model vs 8 quote inputs"] = paired_bootstrap(ape[best_label], ape["Trees, 8 quote inputs"])
         comparisons["search model vs costing formula"] = paired_bootstrap(ape[best_label], ape["Baseline: costing formula"])
-    if "claude" in fits:
-        comparisons["Trees + Claude vs Trees + keyword rules"] = paired_bootstrap(
-            ape["Trees + Claude features"], ape["Trees + keyword rules features"])
 
     # 80% prediction interval: quantile trees, then conformal calibration (CQR) on the last
     # six months of training data, because raw quantile trees are usually over-confident.

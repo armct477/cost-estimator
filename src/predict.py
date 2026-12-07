@@ -102,9 +102,6 @@ def estimate(order: dict, bundle: dict) -> dict:
     attrs = regex_extract(job if isinstance(job, str) else None, fabric if isinstance(fabric, str) else None)
     if not job and "garment_type" in bundle["columns"]:
         warnings.append("no job_text given: garment attributes are unknown, so the estimate is less precise")
-    if bundle["feature_set"] == "claude":
-        warnings.append("model was trained on Claude-extracted attributes; this CLI uses the keyword rules "
-                        "for a new order unless attributes are given explicitly")
     for f in CATEGORICAL_FIELDS + BOOL_FIELDS + ["fabric_code"]:
         if f in order:
             v = order[f]
