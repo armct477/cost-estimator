@@ -131,6 +131,10 @@ def estimate(order: dict, bundle: dict) -> dict:
                                       if fab["fabric_type"] and usage == usage else np.nan)
         if not fab["fabric_type"]:
             warnings.append("fabric text not matched to a catalog fabric: no fabric price used")
+    elif "log_fabric_price" in bundle["columns"]:
+        # The fabric price list is built from private files and is not in the public repository
+        warnings.append("no fabric price list in this copy (it is private): the estimate is made without the "
+                        "fabric price, so it is less precise")
 
     # History features from the stored order book: the new order is appended as the latest row, so
     # the same code as in training computes them (from earlier orders only)

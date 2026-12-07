@@ -47,7 +47,10 @@ Try the quoting tool (money in the same rescaled units as the data):
 python src/predict.py '{"qty": 500, "customer_id": "C001", "job_text": "เสื้อคอโปโล สีกรมท่า แขนสั้น", "fabric_text": "จูติ CVC 24", "fabric_weight_g": 200, "deco_vendor_id": "D001", "labour_cost": 20}'
 ```
 
-Add `"job_id": "J0012"` for a repeat of an earlier job.
+Add `"job_id": "J0012"` for a repeat of an earlier job. The fabric price list the tool uses to price a new
+order's fabric is built from private files, so a copy made from this repository estimates without the fabric
+price and says so in its warnings. The published results do not depend on it: they use the per-order fabric
+prices in `data/features_fabric.csv`.
 
 ## Steps that need the private data (author only)
 

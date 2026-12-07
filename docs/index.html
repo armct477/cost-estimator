@@ -275,11 +275,11 @@ data has no field for that, so no model can learn it.</li>
 message (missing, zero, negative or fractional quantity; negative labour cost; an unknown colour; non-numeric fields;
 categories outside the schema; input that is not JSON) and <i>warns</i> instead of failing when an input is unusual:
 quantity outside the training range, an implausible fabric weight (ignored), a missing labour cost, an unseen
-customer or supplier (treated as "OTHER"), a fabric not found in the catalog, a job ID with no earlier orders, or a
+customer or supplier (treated as "OTHER"), a fabric not found in the catalog (or no fabric price list at all), a job ID with no earlier orders, or a
 new customer. Every answer comes with an 80% range, so uncertainty is visible.</li>
 <li><b>Data preparation:</b> a missing workbook or a missing expected column raises an error naming it. Placeholder
 rows and data-entry errors are excluded and counted, not silently dropped.</li>
-<li>17 unit tests (<code>tests/</code>) cover these cases, the colour and fabric-code rules and the leakage checks on
+<li>18 unit tests (<code>tests/</code>) cover these cases, the colour and fabric-code rules and the leakage checks on
 history features.</li>
 </ul>
 

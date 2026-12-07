@@ -125,9 +125,16 @@ class TestPredictInputs(unittest.TestCase):
 
     def test_unmatched_fabric_warns(self):
         if not self.b.get("fabric_lookup"):
-            self.skipTest("model does not use fabric prices")
+            self.skipTest("no fabric price list (private file) in this copy")
         out = estimate({"qty": 300, "job_text": "เสื้อคอกลม", "fabric_text": "ผ้าลึกลับ XYZ"}, self.b)
         self.assertIn("not matched to a catalog fabric", " ".join(out["warnings"]))
+
+    def test_missing_price_list_warns(self):
+        if "log_fabric_price" not in self.b["columns"]:
+            self.skipTest("model does not use fabric prices")
+        out = estimate({"qty": 300, "job_text": "เสื้อคอกลม", "fabric_text": "จูติ CVC 24"},
+                       {**self.b, "fabric_lookup": None})
+        self.assertIn("no fabric price list", " ".join(out["warnings"]))
 
     def test_not_a_dict(self):
         with self.assertRaises(InputError):
